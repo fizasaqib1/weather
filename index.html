@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #4facfe;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #00c6ff;
+    }
+    #weather {
+      margin-top: 15px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2> Weather App</h2>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="weather"></div>
+  </div>
+
+  <script>
+    const API_KEY = "ec7e983ee6724502b8b105329251809"; // your key
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      if (!city) {
+        alert("Please enter a city name");
+        return;
+      }
+
+      const url = `https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${city}&aqi=no`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.error) {
+          document.getElementById("weather").innerHTML = `<p>❌ ${data.error.message}</p>`;
+          return;
+        }
+
+        document.getElementById("weather").innerHTML = `
+          <p><strong>${data.location.name}, ${data.location.country}</strong></p>
+          <p> Temp: ${data.current.temp_c} °C</p>
+          <p> Condition: ${data.current.condition.text}</p>
+          <p>  Wind: ${data.current.wind_kph} kph</p>
+          <p>Humidity: ${data.current.humidity}%</p>
+        `;
+      } catch (err) {
+        document.getElementById("weather").innerHTML = `<p>Error fetching data</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
